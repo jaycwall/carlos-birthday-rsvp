@@ -1,0 +1,22 @@
+{
+  "name": "guest-checkin-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-network, multi-device guest check-in app (React + Socket.io + SQLite)",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "install:all": "npm install --workspaces --include-workspace-root",
+    "dev": "concurrently -n SERVER,CLIENT -c green,cyan \"npm run dev --workspace server\" \"npm run dev --workspace client\"",
+    "dev:server": "npm run dev --workspace server",
+    "dev:client": "npm run dev --workspace client",
+    "build": "npm run build --workspace client",
+    "start": "npm run build --workspace client && npm run start --workspace server",
+    "start:server-only": "npm run start --workspace server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
