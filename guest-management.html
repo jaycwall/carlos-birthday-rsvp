@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guest &amp; Table Management — Carlos's 60th Birthday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#eeece6;
+    --bg-1:#e2ded4;
+    --ink:#2f2c28;
+    --ink-soft:#5a564f;
+    --gold:#96743a;
+    --gold-lt:#b7965c;
+    --line:#c9c2b3;
+    --panel:#f8f6f1;
+    --error:#8a3b2c;
+    --good:#3b6b4a;
+    --cat-vip:#96743a;
+    --cat-family:#3b6b4a;
+    --cat-friends:#3a5f8a;
+    --cat-general:#7a4f8a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:radial-gradient(ellipse at top, var(--bg-0), var(--bg-1) 85%);
+    font-family:'Cormorant Garamond', serif;
+    color:var(--ink);
+    padding:28px 20px 60px;
+  }
+  .wrap{max-width:1280px; margin:0 auto;}
+  header.top{text-align:center; margin-bottom:24px;}
+  header.top .kicker{
+    font-family:'Cinzel', serif; font-weight:700; font-size:13px;
+    letter-spacing:.24em; color:var(--gold); margin-bottom:8px;
+  }
+  header.top h1{
+    font-family:'Cinzel', serif; font-weight:800; color:var(--gold);
+    font-size:clamp(26px,4vw,36px); margin:0 0 6px;
+  }
+  header.top p{color:var(--ink-soft); font-size:17px; margin:0;}
+
+  .stats{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:12px; margin-bottom:24px;
+  }
+  .stat{
+    background:linear-gradient(180deg,#f1efe9,#e6e2d8);
+    border:1px solid var(--line); padding:14px 16px; text-align:center;
+  }
+  .stat .n{font-family:'Cinzel',serif; font-weight:800; font-size:24px; color:var(--gold);}
+  .stat .l{font-size:13px; letter-spacing:.06em; color:var(--ink-soft); text-transform:uppercase;}
+
+  .layout{display:grid; grid-template-columns:minmax(320px,420px) 1fr; gap:20px; align-items:start;}
+  @media (max-width:940px){ .layout{grid-template-columns:1fr;} }
+
+  .panel{
+    background:linear-gradient(180deg,#f1efe9,#e6e2d8);
+    border:1px solid var(--gold); padding:20px 20px 22px; position:relative;
+  }
+  .panel h2{
+    font-family:'Cinzel', serif; font-weight:700; font-size:17px;
+    color:var(--gold); letter-spacing:.06em; margin:0 0 14px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .panel h2 small{font-family:'Cormorant Garamond',serif; font-weight:500; font-size:14px; color:var(--ink-soft); letter-spacing:0;}
+
+  label{display:block; font-family:'Cinzel',serif; font-size:11.5px; letter-spacing:.1em; color:var(--ink-soft); margin-bottom:6px; text-transform:uppercase;}
+  input[type="text"], input[type="tel"], select, textarea{
+    width:100%; font-family:'Cormorant Garamond', serif; font-size:17px; color:var(--ink);
+    background:#faf9f6; border:1px solid var(--line); padding:9px 11px; outline:none;
+  }
+  input:focus, select:focus, textarea:focus{border-color:var(--gold);}
+  .field{margin-bottom:14px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+
+  button{
+    font-family:'Cinzel', serif; font-weight:700; font-size:13px; letter-spacing:.1em;
+    color:#f5f2ea; background:linear-gradient(180deg, var(--gold-lt), var(--gold));
+    border:none; padding:11px 16px; cursor:pointer;
+  }
+  button:hover{filter:brightness(1.06);}
+  button.ghost{
+    background:transparent; color:var(--gold); border:1px solid var(--gold);
+  }
+  button.small{padding:6px 10px; font-size:11px;}
+  button.danger{background:linear-gradient(180deg,#a85a48,var(--error));}
+  button:disabled{opacity:.45; cursor:not-allowed;}
+
+  .toolbar{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
+  .toolbar input[type="text"]{flex:1; min-width:160px;}
+  .chip-row{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;}
+  .chip{
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+    padding:6px 12px; border:1px solid var(--line); background:#faf9f6; cursor:pointer; color:var(--ink-soft);
+  }
+  .chip.active{background:var(--gold); color:#f5f2ea; border-color:var(--gold);}
+
+  .guest-list{max-height:560px; overflow-y:auto; border-top:1px solid var(--line);}
+  .guest-item{
+    display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center;
+    padding:10px 4px; border-bottom:1px solid var(--line);
+  }
+  .guest-item .name{font-weight:600; font-size:17px;}
+  .guest-item .meta{font-size:13px; color:var(--ink-soft);}
+  .guest-item .meta .catdot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle;}
+  .guest-item .actions{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;}
+  .checkin-pill{
+    display:inline-flex; align-items:center; gap:5px; font-size:11px; letter-spacing:.05em;
+    cursor:pointer; padding:4px 9px; border:1px solid var(--line); text-transform:uppercase; font-family:'Cinzel',serif;
+  }
+  .checkin-pill.on{background:var(--good); color:#f5f2ea; border-color:var(--good);}
+  .empty-note{text-align:center; color:var(--ink-soft); padding:26px 10px; font-style:italic;}
+
+  .cat-section{margin-bottom:22px;}
+  .cat-head{
+    display:flex; align-items:center; gap:10px; margin-bottom:10px;
+    font-family:'Cinzel',serif; letter-spacing:.06em; color:var(--ink);
+  }
+  .cat-head .swatch{width:14px; height:14px; border-radius:3px; flex-shrink:0;}
+  .cat-head .title{font-weight:700; font-size:15px;}
+  .cat-head .sub{font-size:13px; color:var(--ink-soft); font-family:'Cormorant Garamond',serif; letter-spacing:0;}
+  .cat-head .bar{flex:1; height:6px; background:#e3ddcd; position:relative; border-radius:3px; overflow:hidden;}
+  .cat-head .bar i{position:absolute; inset:0; width:0%; border-radius:3px;}
+
+  .tables-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:10px;}
+  .table-card{
+    background:#faf9f6; border:1px solid var(--line); border-top:4px solid var(--gold);
+    padding:10px 10px 8px; cursor:pointer; transition:box-shadow .15s ease, transform .1s ease;
+  }
+  .table-card:hover{box-shadow:0 6px 16px -6px rgba(30,26,20,.3); transform:translateY(-1px);}
+  .table-card .tnum{font-family:'Cinzel',serif; font-weight:800; font-size:16px;}
+  .table-card .occ{font-size:13px; color:var(--ink-soft); margin:2px 0 6px;}
+  .table-card .mini-bar{height:5px; background:#e3ddcd; border-radius:3px; overflow:hidden;}
+  .table-card .mini-bar i{display:block; height:100%; width:0%;}
+  .table-card.full{border-top-color:var(--error);}
+
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(30,26,20,.55); display:none;
+    align-items:center; justify-content:center; padding:20px; z-index:50;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:linear-gradient(180deg,#f8f6f1,#efeae0); border:1px solid var(--gold);
+    max-width:440px; width:100%; max-height:88vh; overflow-y:auto; padding:24px;
+    box-shadow:0 30px 60px -20px rgba(30,26,20,.45);
+  }
+  .modal h3{font-family:'Cinzel',serif; color:var(--gold); margin:0 0 4px; font-size:20px;}
+  .modal .modal-sub{color:var(--ink-soft); font-size:15px; margin:0 0 16px;}
+  .modal .close-x{position:absolute; top:14px; right:16px; cursor:pointer; font-size:20px; color:var(--ink-soft); background:none; border:none; padding:2px 6px;}
+  .modal-guest-row{
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+    padding:8px 0; border-bottom:1px solid var(--line); font-size:16px;
+  }
+  .modal-guest-row .who{display:flex; align-items:center; gap:8px;}
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:#f5f2ea; padding:12px 22px; font-size:15px;
+    border-radius:4px; opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; z-index:100;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(-4px);}
+  footer.foot{text-align:center; color:var(--ink-soft); font-size:14px; font-style:italic; margin-top:36px;}
+  .hint{font-size:13px; color:var(--ink-soft); margin-top:-6px; margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker">Event Operations</div>
+    <h1>Guest &amp; Table Management</h1>
+    <p>Honorable Carlos Kingsley Ahenkorah's 60th Birthday — 64 tables across 4 categories</p>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="layout">
+
+    <section class="panel" id="guestPanel">
+      <h2>Guests <small id="guestCountLabel"></small></h2>
+
+      <form id="addGuestForm">
+        <div class="row2">
+          <div class="field">
+            <label for="gName">Full name</label>
+            <input type="text" id="gName" required placeholder="e.g. Ama Owusu">
+          </div>
+          <div class="field">
+            <label for="gPhone">Phone</label>
+            <input type="tel" id="gPhone" placeholder="optional">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="gCategory">Category</label>
+            <select id="gCategory"></select>
+          </div>
+          <div class="field">
+            <label for="gTable">Table</label>
+            <select id="gTable"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="gNotes">Notes (dietary / access needs)</label>
+          <input type="text" id="gNotes" placeholder="optional">
+        </div>
+        <button type="submit">+ Add Guest</button>
+      </form>
+
+      <div class="toolbar" style="margin-top:20px;">
+        <input type="text" id="searchInput" placeholder="Search guests, tables, phone…">
+      </div>
+      <div class="chip-row" id="filterChips"></div>
+
+      <div class="guest-list" id="guestList"></div>
+
+      <div class="toolbar" style="margin-top:14px;">
+        <button class="ghost small" id="exportBtn" type="button">Export CSV</button>
+        <button class="danger small" id="resetBtn" type="button">Reset All Data</button>
+      </div>
+    </section>
+
+    <section class="panel" id="tablesPanel">
+      <h2>Tables <small id="tableCountLabel"></small></h2>
+      <div id="tableCategories"></div>
+    </section>
+
+  </div>
+
+  <footer class="foot">All data is stored locally in this browser only. Nothing is uploaded or shared.</footer>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "guestEventData_v1";
+
+  var CATEGORIES = [
+    { id:"vip",     name:"VIP",      color:"var(--cat-vip)",     start:1,  count:8,  capacity:8  },
+    { id:"family",  name:"Family",   color:"var(--cat-family)",  start:9,  count:16, capacity:10 },
+    { id:"friends", name:"Friends",  color:"var(--cat-friends)", start:25, count:20, capacity:10 },
+    { id:"general", name:"General",  color:"var(--cat-general)", start:45, count:20, capacity:10 }
+  ];
+
+  function buildTables(){
+    var tables = [];
+    CATEGORIES.forEach(function(cat){
+      for (var i = 0; i < cat.count; i++){
+        var num = cat.start + i;
+        tables.push({ id:"t" + num, number:num, categoryId:cat.id, capacity:cat.capacity });
+      }
+    });
+    tables.sort(function(a,b){ return a.number - b.number; });
+    return tables;
+  }
+
+  var TABLES = buildTables();
+  var TABLES_BY_ID = {};
+  TABLES.forEach(function(t){ TABLES_BY_ID[t.id] = t; });
+  var CATEGORY_BY_ID = {};
+  CATEGORIES.forEach(function(c){ CATEGORY_BY_ID[c.id] = c; });
+
+  function uid(){ return "g" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  var state = {
+    guests: [],
+    activeFilter: "all",
+    search: ""
+  };
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw){
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.guests)) state.guests = parsed.guests;
+      }
+    } catch(e){ console.warn("Could not load saved data", e); }
+  }
+
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ guests: state.guests }));
+  }
+
+  function tableOccupancy(tableId){
+    return state.guests.filter(function(g){ return g.tableId === tableId; }).length;
+  }
+
+  function tableFreeSeats(table){
+    return table.capacity - tableOccupancy(table.id);
+  }
+
+  function categoryTables(catId){
+    return TABLES.filter(function(t){ return t.categoryId === catId; });
+  }
+
+  function categoryOccupancy(catId){
+    var cap = 0, used = 0;
+    categoryTables(catId).forEach(function(t){
+      cap += t.capacity;
+      used += tableOccupancy(t.id);
+    });
+    return { used: used, cap: cap };
+  }
+
+  function firstAvailableTable(catId){
+    var tables = categoryTables(catId);
+    for (var i = 0; i < tables.length; i++){
+      if (tableFreeSeats(tables[i]) > 0) return tables[i];
+    }
+    return null;
+  }
+
+  function toast(msg){
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  function populateCategorySelect(sel, includeAll){
+    sel.innerHTML = "";
+    if (includeAll){
+      var optAll = document.createElement("option");
+      optAll.value = "all"; optAll.textContent = "All categories";
+      sel.appendChild(optAll);
+    }
+    CATEGORIES.forEach(function(c){
+      var opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.name + " (Tables " + c.start + "–" + (c.start + c.count - 1) + ")";
+      sel.appendChild(opt);
+    });
+  }
+
+  function refreshTableSelect(){
+    var catSel = document.getElementById("gCategory");
+    var tableSel = document.getElementById("gTable");
+    var catId = catSel.value;
+    tableSel.innerHTML = "";
+
+    var autoOpt = document.createElement("option");
+    autoOpt.value = "auto";
+    autoOpt.textContent = "Auto-assign next available seat";
+    tableSel.appendChild(autoOpt);
+
+    var noneOpt = document.createElement("option");
+    noneOpt.value = "";
+    noneOpt.textContent = "Leave unassigned";
+    tableSel.appendChild(noneOpt);
+
+    categoryTables(catId).forEach(function(t){
+      var free = tableFreeSeats(t);
+      var opt = document.createElement("option");
+      opt.value = t.id;
+      opt.disabled = free <= 0;
+      opt.textContent = "Table " + t.number + " — " + free + "/" + t.capacity + " seats free" + (free <= 0 ? " (full)" : "");
+      tableSel.appendChild(opt);
+    });
+  }
+
+  function initFormSelectors(){
+    var catSel = document.getElementById("gCategory");
+    populateCategorySelect(catSel, false);
+    refreshTableSelect();
+    catSel.addEventListener("change", refreshTableSelect);
+  }
+
+  function renderStats(){
+    var totalSeats = TABLES.reduce(function(s,t){ return s + t.capacity; }, 0);
+    var seated = state.guests.filter(function(g){ return !!g.tableId; }).length;
+    var checkedIn = state.guests.filter(function(g){ return g.checkedIn; }).length;
+    var fullTables = TABLES.filter(function(t){ return tableFreeSeats(t) <= 0; }).length;
+
+    var items = [
+      { n: TABLES.length, l: "Tables" },
+      { n: totalSeats, l: "Total Seats" },
+      { n: state.guests.length, l: "Guests" },
+      { n: seated, l: "Seated" },
+      { n: state.guests.length - seated, l: "Unassigned" },
+      { n: checkedIn, l: "Checked In" },
+      { n: fullTables, l: "Full Tables" }
+    ];
+
+    document.getElementById("stats").innerHTML = items.map(function(it){
+      return '<div class="stat"><div class="n">' + it.n + '</div><div class="l">' + it.l + '</div></div>';
+    }).join("");
+  }
+
+  function renderFilterChips(){
+    var chips = [{ id:"all", name:"All" }].concat(CATEGORIES.map(function(c){ return { id:c.id, name:c.name }; }));
+    chips.push({ id:"unassigned", name:"Unassigned" });
+    var wrap = document.getElementById("filterChips");
+    wrap.innerHTML = chips.map(function(c){
+      var active = state.activeFilter === c.id ? " active" : "";
+      return '<div class="chip' + active + '" data-filter="' + c.id + '">' + escapeHtml(c.name) + '</div>';
+    }).join("");
+    Array.prototype.forEach.call(wrap.querySelectorAll(".chip"), function(chip){
+      chip.addEventListener("click", function(){
+        state.activeFilter = chip.getAttribute("data-filter");
+        renderAll();
+      });
+    });
+  }
+
+  function guestMatchesFilter(g){
+    if (state.activeFilter === "all") return true;
+    if (state.activeFilter === "unassigned") return !g.tableId;
+    return g.categoryId === state.activeFilter;
+  }
+
+  function guestMatchesSearch(g){
+    if (!state.search) return true;
+    var q = state.search.toLowerCase();
+    var table = g.tableId ? TABLES_BY_ID[g.tableId] : null;
+    var haystack = [
+      g.name, g.phone || "", g.notes || "",
+      table ? ("table " + table.number) : "unassigned",
+      CATEGORY_BY_ID[g.categoryId] ? CATEGORY_BY_ID[g.categoryId].name : ""
+    ].join(" ").toLowerCase();
+    return haystack.indexOf(q) !== -1;
+  }
+
+  function renderGuestList(){
+    var list = state.guests
+      .filter(guestMatchesFilter)
+      .filter(guestMatchesSearch)
+      .slice()
+      .sort(function(a,b){ return a.name.localeCompare(b.name); });
+
+    document.getElementById("guestCountLabel").textContent = "(" + list.length + " shown / " + state.guests.length + " total)";
+
+    var container = document.getElementById("guestList");
+    if (!list.length){
+      container.innerHTML = '<div class="empty-note">No guests match. Add a guest above or adjust filters.</div>';
+      return;
+    }
+
+    container.innerHTML = list.map(function(g){
+      var cat = CATEGORY_BY_ID[g.categoryId];
+      var table = g.tableId ? TABLES_BY_ID[g.tableId] : null;
+      var checkinClass = g.checkedIn ? "checkin-pill on" : "checkin-pill";
+      return (
+        '<div class="guest-item" data-id="' + g.id + '">' +
+          '<div>' +
+            '<div class="name">' + escapeHtml(g.name) + '</div>' +
+            '<div class="meta">' +
+              (cat ? '<span class="catdot" style="background:' + cat.color + '"></span>' + escapeHtml(cat.name) : 'No category') +
+              ' · ' + (table ? ('Table ' + table.number) : 'Unassigned') +
+              (g.phone ? (' · ' + escapeHtml(g.phone)) : '') +
+              (g.notes ? (' · ' + escapeHtml(g.notes)) : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="actions">' +
+            '<span class="' + checkinClass + '" data-action="checkin" data-id="' + g.id + '">' + (g.checkedIn ? "✓ In" : "Check In") + '</span>' +
+            '<button class="ghost small" data-action="reassign" data-id="' + g.id + '" type="button">Move</button>' +
+            '<button class="danger small" data-action="delete" data-id="' + g.id + '" type="button">Delete</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  function renderTables(){
+    var container = document.getElementById("tableCategories");
+    var totalUsed = 0, totalCap = 0;
+
+    container.innerHTML = CATEGORIES.map(function(cat){
+      var occ = categoryOccupancy(cat.id);
+      totalUsed += occ.used; totalCap += occ.cap;
+      var pct = occ.cap ? Math.round((occ.used / occ.cap) * 100) : 0;
+
+      var cardsHtml = categoryTables(cat.id).map(function(t){
+        var used = tableOccupancy(t.id);
+        var free = t.capacity - used;
+        var pctT = t.capacity ? Math.round((used / t.capacity) * 100) : 0;
+        var fullClass = free <= 0 ? " full" : "";
+        return (
+          '<div class="table-card' + fullClass + '" data-table="' + t.id + '" style="border-top-color:' + cat.color + '">' +
+            '<div class="tnum">Table ' + t.number + '</div>' +
+            '<div class="occ">' + used + ' / ' + t.capacity + ' seated</div>' +
+            '<div class="mini-bar"><i style="width:' + pctT + '%; background:' + cat.color + '"></i></div>' +
+          '</div>'
+        );
+      }).join("");
+
+      return (
+        '<div class="cat-section">' +
+          '<div class="cat-head">' +
+            '<span class="swatch" style="background:' + cat.color + '"></span>' +
+            '<span class="title">' + escapeHtml(cat.name) + '</span>' +
+            '<span class="sub">Tables ' + cat.start + '–' + (cat.start + cat.count - 1) + ' · ' + cat.capacity + ' seats each</span>' +
+            '<span class="bar"><i style="width:' + pct + '%; background:' + cat.color + '"></i></span>' +
+            '<span class="sub">' + occ.used + '/' + occ.cap + '</span>' +
+          '</div>' +
+          '<div class="tables-grid">' + cardsHtml + '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    document.getElementById("tableCountLabel").textContent =
+      "(" + TABLES.length + " tables · " + totalUsed + "/" + totalCap + " seats used)";
+
+    Array.prototype.forEach.call(container.querySelectorAll(".table-card"), function(card){
+      card.addEventListener("click", function(){
+        openTableModal(card.getAttribute("data-table"));
+      });
+    });
+  }
+
+  function renderAll(){
+    renderStats();
+    renderFilterChips();
+    renderGuestList();
+    renderTables();
+    refreshTableSelect();
+  }
+
+  function openTableModal(tableId){
+    var table = TABLES_BY_ID[tableId];
+    var cat = CATEGORY_BY_ID[table.categoryId];
+    var guestsHere = state.guests.filter(function(g){ return g.tableId === tableId; });
+    var unassigned = state.guests.filter(function(g){ return !g.tableId; });
+    var free = table.capacity - guestsHere.length;
+
+    var rowsHtml = guestsHere.length
+      ? guestsHere.map(function(g){
+          return (
+            '<div class="modal-guest-row">' +
+              '<span class="who">' + escapeHtml(g.name) + (g.checkedIn ? ' · ✓' : '') + '</span>' +
+              '<button class="ghost small" data-action="unassign" data-id="' + g.id + '" type="button">Remove</button>' +
+            '</div>'
+          );
+        }).join("")
+      : '<div class="empty-note" style="padding:14px 0;">No guests seated at this table yet.</div>';
+
+    var assignOptionsHtml = unassigned.length
+      ? '<option value="">Choose a guest…</option>' + unassigned.map(function(g){
+          return '<option value="' + g.id + '">' + escapeHtml(g.name) + '</option>';
+        }).join("")
+      : '<option value="">No unassigned guests</option>';
+
+    var modal = document.getElementById("modal");
+    modal.innerHTML =
+      '<button class="close-x" id="closeModalBtn" type="button">&times;</button>' +
+      '<h3 style="color:' + cat.color + '">Table ' + table.number + ' — ' + escapeHtml(cat.name) + '</h3>' +
+      '<p class="modal-sub">' + guestsHere.length + ' / ' + table.capacity + ' seated · ' + free + ' seat(s) free</p>' +
+      rowsHtml +
+      '<div class="field" style="margin-top:16px;">' +
+        '<label>Assign an unassigned guest here</label>' +
+        '<select id="assignSelect">' + assignOptionsHtml + '</select>' +
+      '</div>' +
+      '<button id="assignBtn" type="button" ' + (free <= 0 ? "disabled" : "") + '>Assign to Table ' + table.number + '</button>';
+
+    document.getElementById("modalOverlay").classList.add("open");
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    Array.prototype.forEach.call(modal.querySelectorAll('[data-action="unassign"]'), function(btn){
+      btn.addEventListener("click", function(){
+        var g = findGuest(btn.getAttribute("data-id"));
+        if (g){ g.tableId = ""; save(); toast(g.name + " removed from table."); renderAll(); openTableModal(tableId); }
+      });
+    });
+    var assignBtn = document.getElementById("assignBtn");
+    assignBtn.addEventListener("click", function(){
+      var sel = document.getElementById("assignSelect");
+      var g = findGuest(sel.value);
+      if (!g) { toast("Pick a guest to assign."); return; }
+      if (tableFreeSeats(table) <= 0) { toast("Table " + table.number + " is full."); return; }
+      g.tableId = tableId;
+      g.categoryId = table.categoryId;
+      save();
+      toast(g.name + " assigned to Table " + table.number + ".");
+      renderAll();
+      openTableModal(tableId);
+    });
+  }
+
+  function closeModal(){
+    document.getElementById("modalOverlay").classList.remove("open");
+  }
+
+  function findGuest(id){
+    return state.guests.filter(function(g){ return g.id === id; })[0];
+  }
+
+  function handleAddGuest(e){
+    e.preventDefault();
+    var name = document.getElementById("gName").value.trim();
+    if (!name){ toast("Please enter a guest name."); return; }
+    var phone = document.getElementById("gPhone").value.trim();
+    var categoryId = document.getElementById("gCategory").value;
+    var tableChoice = document.getElementById("gTable").value;
+    var notes = document.getElementById("gNotes").value.trim();
+
+    var tableId = "";
+    if (tableChoice === "auto"){
+      var t = firstAvailableTable(categoryId);
+      if (!t){ toast("No free seats left in " + CATEGORY_BY_ID[categoryId].name + "."); return; }
+      tableId = t.id;
+    } else if (tableChoice){
+      var chosen = TABLES_BY_ID[tableChoice];
+      if (tableFreeSeats(chosen) <= 0){ toast("Table " + chosen.number + " is full."); return; }
+      tableId = tableChoice;
+    }
+
+    state.guests.push({
+      id: uid(),
+      name: name,
+      phone: phone,
+      categoryId: categoryId,
+      tableId: tableId,
+      notes: notes,
+      checkedIn: false
+    });
+    save();
+
+    var assignedNote = tableId ? (" → seated at Table " + TABLES_BY_ID[tableId].number) : " (unassigned)";
+    toast(name + " added" + assignedNote + ".");
+
+    document.getElementById("addGuestForm").reset();
+    document.getElementById("gCategory").value = categoryId;
+    refreshTableSelect();
+    renderAll();
+  }
+
+  function handleGuestListClick(e){
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var action = el.getAttribute("data-action");
+    var id = el.getAttribute("data-id");
+    var g = findGuest(id);
+    if (!g) return;
+
+    if (action === "delete"){
+      if (!confirm("Remove " + g.name + " from the guest list?")) return;
+      state.guests = state.guests.filter(function(x){ return x.id !== id; });
+      save(); toast(g.name + " removed."); renderAll();
+    } else if (action === "checkin"){
+      g.checkedIn = !g.checkedIn;
+      save(); renderAll();
+    } else if (action === "reassign"){
+      openReassignPrompt(g);
+    }
+  }
+
+  function openReassignPrompt(g){
+    var cat = CATEGORY_BY_ID[g.categoryId] || CATEGORIES[0];
+    var modal = document.getElementById("modal");
+    var catOptionsHtml = CATEGORIES.map(function(c){
+      var sel = c.id === cat.id ? " selected" : "";
+      return '<option value="' + c.id + '"' + sel + '>' + escapeHtml(c.name) + '</option>';
+    }).join("");
+
+    modal.innerHTML =
+      '<button class="close-x" id="closeModalBtn" type="button">&times;</button>' +
+      '<h3>Move ' + escapeHtml(g.name) + '</h3>' +
+      '<p class="modal-sub">Currently: ' + (g.tableId ? ("Table " + TABLES_BY_ID[g.tableId].number) : "Unassigned") + '</p>' +
+      '<div class="field"><label>Category</label><select id="moveCategory">' + catOptionsHtml + '</select></div>' +
+      '<div class="field"><label>Table</label><select id="moveTable"></select></div>' +
+      '<button id="moveBtn" type="button">Move Guest</button> ' +
+      '<button class="ghost" id="moveUnassignBtn" type="button" style="margin-top:10px;">Unassign</button>';
+
+    var moveCat = document.getElementById("moveCategory");
+    var moveTable = document.getElementById("moveTable");
+
+    function refreshMoveTable(){
+      moveTable.innerHTML = "";
+      var noneOpt = document.createElement("option");
+      noneOpt.value = ""; noneOpt.textContent = "Leave unassigned";
+      moveTable.appendChild(noneOpt);
+      categoryTables(moveCat.value).forEach(function(t){
+        var free = tableFreeSeats(t) + (g.tableId === t.id ? 1 : 0);
+        var opt = document.createElement("option");
+        opt.value = t.id;
+        opt.disabled = free <= 0;
+        opt.selected = g.tableId === t.id;
+        opt.textContent = "Table " + t.number + " — " + free + "/" + t.capacity + " free" + (free <= 0 ? " (full)" : "");
+        moveTable.appendChild(opt);
+      });
+    }
+    refreshMoveTable();
+    moveCat.addEventListener("change", refreshMoveTable);
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("moveBtn").addEventListener("click", function(){
+      g.categoryId = moveCat.value;
+      g.tableId = moveTable.value || "";
+      save();
+      toast(g.name + (g.tableId ? (" moved to Table " + TABLES_BY_ID[g.tableId].number) : " unassigned") + ".");
+      closeModal();
+      renderAll();
+    });
+    document.getElementById("moveUnassignBtn").addEventListener("click", function(){
+      g.tableId = "";
+      save();
+      toast(g.name + " unassigned.");
+      closeModal();
+      renderAll();
+    });
+
+    document.getElementById("modalOverlay").classList.add("open");
+  }
+
+  function exportCSV(){
+    var header = ["Name","Phone","Category","Table","Checked In","Notes"];
+    var rows = state.guests.map(function(g){
+      var cat = CATEGORY_BY_ID[g.categoryId];
+      var table = g.tableId ? TABLES_BY_ID[g.tableId] : null;
+      return [
+        g.name, g.phone || "",
+        cat ? cat.name : "",
+        table ? ("Table " + table.number) : "Unassigned",
+        g.checkedIn ? "Yes" : "No",
+        g.notes || ""
+      ];
+    });
+    var csv = [header].concat(rows).map(function(r){
+      return r.map(function(cell){
+        var s = String(cell).replace(/"/g, '""');
+        return /[",\n]/.test(s) ? '"' + s + '"' : s;
+      }).join(",");
+    }).join("\n");
+
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "guest-list.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast("Guest list exported.");
+  }
+
+  function resetData(){
+    if (!confirm("This will permanently delete all guests and table assignments stored in this browser. Continue?")) return;
+    state.guests = [];
+    save();
+    toast("All data has been reset.");
+    renderAll();
+  }
+
+  function init(){
+    load();
+    initFormSelectors();
+    document.getElementById("addGuestForm").addEventListener("submit", handleAddGuest);
+    document.getElementById("guestList").addEventListener("click", handleGuestListClick);
+    document.getElementById("searchInput").addEventListener("input", function(e){
+      state.search = e.target.value.trim();
+      renderGuestList();
+    });
+    document.getElementById("exportBtn").addEventListener("click", exportCSV);
+    document.getElementById("resetBtn").addEventListener("click", resetData);
+    document.getElementById("modalOverlay").addEventListener("click", function(e){
+      if (e.target === document.getElementById("modalOverlay")) closeModal();
+    });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape") closeModal();
+    });
+    renderAll();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
